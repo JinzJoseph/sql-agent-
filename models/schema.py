@@ -26,4 +26,8 @@ class JudgeSchema(BaseModel):
 
     answer:Literal["Yes","No"] = Field(..., description="Indicates whether the SQL query is safe to execute or not")
     comments : str = Field(..., description="Comments regarding the safety of the generated SQL query")
-    
+
+
+
+class ETLAgentSchema(BaseModel):
+    messages : Annotated[list,add] = Field(..., description="List of messages to be processed by the ETL agent")
