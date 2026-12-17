@@ -15,6 +15,24 @@ from langchain.tools import tool
 #------------------------------------ AGENT TOOLS ------------------------------------#
 
 
+def _response_text(content: object) -> str:
+    if isinstance(content, str):
+        return content
+
+    if isinstance(content, list):
+        text_parts = [
+            item["text"]
+            for item in content
+            if isinstance(item, dict)
+            and item.get("type") == "text"
+            and isinstance(item.get("text"), str)
+        ]
+        if text_parts:
+            return "\n".join(text_parts)
+
+    raise ValueError("Unexpected LLM response format: expected text content")
+
+
 @tool
 def extract_load_tool(url:str, output_folder:str, format:str) -> str:
     """
@@ -70,7 +88,7 @@ def transform_load_tool(input_file_path:str,output_folder:str,output_format:str,
 
         """
 
-    response = llm.invoke(prompt).content 
+    response = _response_text(llm.invoke(prompt).content)
 
     # Optional Cleaning
     pandas_code = response.strip().strip('```').strip().lstrip('python').strip()
@@ -169,16 +187,16 @@ if __name__ == "__main__":
     with open("etl_analyst_graph.png", "wb") as f:
         f.write(img.data)
 
-    response = etl_analyst.invoke(
-        {"messages":[HumanMessage(content="I want to extract the data from the API endpoint 'https://pokeapi.co/api/v2/pokemon' and save it to data/extract folder in the csv folder")]}
-    )
+    # response = etl_analyst.invoke(
+    #     {"messages":[HumanMessage(content="I want to extract the data from the API endpoint 'https://pokeapi.co/api/v2/pokemon' and save it to data/extract folder in the csv folder")]}
+    # )
 
-#     response = etl_analyst.invoke(
-#          {"messages":[HumanMessage(content=f"""
-#             I want to transform the data stored in the 'c:\\Data_Agent\\data\\extract\\extracted_data.csv' file 
-#             and save the transformed data in the 'c:\\Data_Agent\\data\\transform' folder in the csv format.
-#             The transformation should filter the data to show bulbasaur pokemon only.
-# """)]}
-#     )    
+    response = etl_analyst.invoke(
+         {"messages":[HumanMessage(content=f"""
+            I want to transform the data stored in the 'D:\\sql-agent-\\data\\extract\\extracted_data.csv' file 
+            and save the transformed data in the 'D:\\sql-agent-\\data\\transform' folder in the csv format.
+            The transformation should filter the data to show bulbasaur pokemon only.
+""")]}
+    )    
 
     print(response)

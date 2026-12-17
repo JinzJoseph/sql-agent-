@@ -259,9 +259,9 @@ sql_analyst = sql_agent_graph.compile()
 
 # with open("sql_agent_graph.png", "wb") as f:
 #     f.write(img.data)
-
+sql_analyst=sql_agent_graph.compile()
 if __name__ == "__main__":
-    sql_analyst=sql_agent_graph.compile()
+
     from IPython.display import display, Image
     img = Image(sql_analyst.get_graph().draw_mermaid_png())
     with open("sql_agent_graph.png", "wb") as f:
